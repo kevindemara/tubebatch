@@ -1,0 +1,57 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 260" fill="none" role="img" aria-label="TubeBatch — Local 1080p YouTube Bulk Downloader">
+  <defs>
+    <linearGradient id="cardBg" x1="0" y1="0" x2="1120" y2="260" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#11141b"/>
+      <stop offset="55%" stop-color="#171b24"/>
+      <stop offset="100%" stop-color="#1e1519"/>
+    </linearGradient>
+    <linearGradient id="accentGrad" x1="64" y1="54" x2="176" y2="178" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#f43f5e"/>
+      <stop offset="50%" stop-color="#dc2626"/>
+      <stop offset="100%" stop-color="#991b1b"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(155 130) rotate(12) scale(360 220)">
+      <stop offset="0%" stop-color="#ef4444" stop-opacity="0.28"/>
+      <stop offset="100%" stop-color="#ef4444" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+
+  <rect x="2" y="2" width="1116" height="256" rx="22" fill="url(#cardBg)" stroke="#2b3140" stroke-width="2"/>
+  <rect x="2" y="2" width="1116" height="256" rx="22" fill="url(#glow)"/>
+
+  <!-- Subtle grid dots right side -->
+  <g fill="#ffffff" opacity="0.06">
+    <circle cx="940" cy="48" r="2.2"/><circle cx="972" cy="48" r="2.2"/><circle cx="1004" cy="48" r="2.2"/><circle cx="1036" cy="48" r="2.2"/><circle cx="1068" cy="48" r="2.2"/>
+    <circle cx="940" cy="80" r="2.2"/><circle cx="972" cy="80" r="2.2"/><circle cx="1004" cy="80" r="2.2"/><circle cx="1036" cy="80" r="2.2"/><circle cx="1068" cy="80" r="2.2"/>
+    <circle cx="940" cy="112" r="2.2"/><circle cx="972" cy="112" r="2.2"/><circle cx="1004" cy="112" r="2.2"/><circle cx="1036" cy="112" r="2.2"/><circle cx="1068" cy="112" r="2.2"/>
+    <circle cx="940" cy="144" r="2.2"/><circle cx="972" cy="144" r="2.2"/><circle cx="1004" cy="144" r="2.2"/><circle cx="1036" cy="144" r="2.2"/><circle cx="1068" cy="144" r="2.2"/>
+    <circle cx="940" cy="176" r="2.2"/><circle cx="972" cy="176" r="2.2"/><circle cx="1004" cy="176" r="2.2"/><circle cx="1036" cy="176" r="2.2"/><circle cx="1068" cy="176" r="2.2"/>
+    <circle cx="940" cy="208" r="2.2"/><circle cx="972" cy="208" r="2.2"/><circle cx="1004" cy="208" r="2.2"/><circle cx="1036" cy="208" r="2.2"/><circle cx="1068" cy="208" r="2.2"/>
+  </g>
+
+  <!-- Brand Icon -->
+  <rect x="64" y="64" width="132" height="132" rx="32" fill="url(#accentGrad)"/>
+  <rect x="96" y="84" width="68" height="11" rx="5.5" fill="#ffffff" opacity="0.45"/>
+  <rect x="88" y="101" width="84" height="50" rx="14" fill="#ffffff" opacity="0.16" stroke="#ffffff" stroke-width="4.5"/>
+  <path d="M120 113L146 126L120 139V113Z" fill="#ffffff"/>
+  <path d="M130 158V179M130 179L118 168M130 179L142 168" stroke="#ffffff" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round"/>
+
+  <!-- Wordmark & Tagline -->
+  <text x="234" y="114" fill="#f8fafc" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="56" font-weight="800" letter-spacing="-1.5">TubeBatch</text>
+  <text x="236" y="152" fill="#cbd5e1" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="21" font-weight="450">Local 1080p YouTube bulk downloader with Web UI, CLI, Proxy &amp; MCP server</text>
+
+  <!-- Feature Pills -->
+  <g font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="14" font-weight="600">
+    <rect x="236" y="176" width="128" height="32" rx="16" fill="#2b171b" stroke="#ef4444" stroke-opacity="0.5"/>
+    <text x="300" y="197" text-anchor="middle" fill="#fca5a5">1080p H.264 MP4</text>
+
+    <rect x="376" y="176" width="136" height="32" rx="16" fill="#1b2232" stroke="#60a5fa" stroke-opacity="0.45"/>
+    <text x="444" y="197" text-anchor="middle" fill="#93c5fd">HTTP / SOCKS5 Proxy</text>
+
+    <rect x="524" y="176" width="134" height="32" rx="16" fill="#132a22" stroke="#34d399" stroke-opacity="0.45"/>
+    <text x="591" y="197" text-anchor="middle" fill="#6ee7b7">FFmpeg Bundled</text>
+
+    <rect x="670" y="176" width="248" height="32" rx="16" fill="#221e33" stroke="#a78bfa" stroke-opacity="0.45"/>
+    <text x="794" y="197" text-anchor="middle" fill="#c4b5fd">Codex · Claude Code · Antigravity</text>
+  </g>
+</svg>

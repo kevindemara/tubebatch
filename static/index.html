@@ -1,0 +1,432 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="light dark">
+  <title>TubeBatch — 1080p YouTube Bulk Downloader</title>
+  <link rel="icon" type="image/svg+xml" href="/static/favicon.svg">
+  <link rel="stylesheet" href="/static/styles.css">
+</head>
+<body>
+  <div class="app-shell">
+    <header class="top-bar">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 64 64" width="28" height="28" fill="none">
+            <rect x="17" y="10" width="30" height="5" rx="2.5" fill="#ffffff" opacity="0.5"/>
+            <rect x="13" y="18" width="38" height="23" rx="6" fill="#ffffff" opacity="0.18" stroke="#ffffff" stroke-width="2.6"/>
+            <path d="M27.5 23.5L39.5 29.5L27.5 35.5V23.5Z" fill="#ffffff"/>
+            <path d="M32 45V55M32 55L26 49.5M32 55L38 49.5" stroke="#ffffff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </div>
+        <div>
+          <div class="brand-heading-row">
+            <h1 class="brand-title">TubeBatch</h1>
+            <span class="brand-pill">1080p</span>
+          </div>
+          <p class="brand-subtitle">Local YouTube bulk downloader · Web UI · CLI · MCP</p>
+        </div>
+      </div>
+
+      <div class="header-actions">
+        <span id="engineStatus" class="status-pill" title="Backend engine status">
+          <span class="status-dot" aria-hidden="true"></span>
+          <span id="engineStatusText">Connecting…</span>
+        </span>
+        <button type="button" id="proxyStatusBadge" class="status-pill status-proxy" hidden>
+          <span class="status-dot" aria-hidden="true"></span>
+          <span>Proxy On</span>
+        </button>
+        <button type="button" id="updateStatusBtn" class="status-pill status-update" hidden title="Dependency updates available">
+          <span class="status-dot" aria-hidden="true"></span>
+          <span id="updateStatusText">Updates</span>
+        </button>
+        <button type="button" id="openFolderBtn" class="btn btn-secondary">
+          <svg viewBox="0 0 20 20" width="16" height="16" fill="none" aria-hidden="true">
+            <path d="M2.5 5.5A1.5 1.5 0 0 1 4 4h3.2a1.5 1.5 0 0 1 1.15.54l.8.96H16A1.5 1.5 0 0 1 17.5 7v7.5A1.5 1.5 0 0 1 16 16H4a1.5 1.5 0 0 1-1.5-1.5V5.5Z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/>
+          </svg>
+          Open Folder
+        </button>
+        <button type="button" id="settingsBtn" class="btn btn-secondary">
+          <svg viewBox="0 0 20 20" width="16" height="16" fill="none" aria-hidden="true">
+            <circle cx="10" cy="10" r="2.6" stroke="currentColor" stroke-width="1.5"/>
+            <path d="M10 2.75v1.6M10 15.65v1.6M3.72 6.38l1.39.8M14.89 12.82l1.39.8M3.72 13.62l1.39-.8M14.89 7.18l1.39-.8" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+          </svg>
+          Settings
+        </button>
+        <button type="button" id="quitBtn" class="btn btn-ghost" title="Stop the local server and close">
+          Quit
+        </button>
+      </div>
+    </header>
+
+    <main class="main-content">
+      <section class="card composer-card" aria-labelledby="composerHeading">
+        <div class="card-header">
+          <div>
+            <h2 id="composerHeading" class="section-title">Paste YouTube Links</h2>
+            <p class="section-hint">
+              Paste one or many links (video URLs, Shorts, YouTube Studio links, playlists, or your channel <code>/videos</code> page).
+            </p>
+          </div>
+          <div class="composer-quick-actions">
+            <button type="button" id="pasteBtn" class="btn btn-subtle">Paste Clipboard</button>
+            <button type="button" id="clearInputBtn" class="btn btn-subtle">Clear</button>
+          </div>
+        </div>
+
+        <form id="downloadForm" class="composer-form" novalidate>
+          <div class="textarea-wrap">
+            <label for="urlInput" class="visually-hidden">YouTube video URLs</label>
+            <textarea
+              id="urlInput"
+              name="urls"
+              rows="6"
+              spellcheck="false"
+              placeholder="https://www.youtube.com/watch?v=...&#10;https://youtu.be/...&#10;https://studio.youtube.com/video/.../edit&#10;https://www.youtube.com/@yourchannel/videos"
+              aria-describedby="linkDetectInfo"
+            ></textarea>
+            <div id="linkDetectInfo" class="detect-bar">
+              <span id="linkCountBadge" class="detect-badge">0 links detected</span>
+              <span id="linkExtraHint" class="detect-note">Press <kbd>Ctrl</kbd>+<kbd>Enter</kbd> to start downloading</span>
+            </div>
+          </div>
+
+          <div class="controls-row">
+            <div class="control-group">
+              <label for="qualitySelect" class="control-label">Quality</label>
+              <select id="qualitySelect" name="quality" class="select-input">
+                <option value="1080p" selected>1080p Full HD (MP4 · H.264)</option>
+                <option value="1080p_best">1080p Full HD (Best Codec · MP4)</option>
+                <option value="best">Highest Available (up to 4K · MP4)</option>
+                <option value="720p">720p HD (MP4)</option>
+                <option value="audio">Audio Only (M4A)</option>
+              </select>
+            </div>
+
+            <div class="control-group folder-group">
+              <span class="control-label">Save to folder</span>
+              <div class="folder-picker-inline">
+                <code id="currentFolderDisplay" class="folder-path" title="">Loading…</code>
+                <button type="button" id="quickChangeFolderBtn" class="btn btn-subtle btn-sm">Change…</button>
+              </div>
+            </div>
+
+            <div class="submit-group">
+              <button type="submit" id="startDownloadBtn" class="btn btn-primary btn-lg" disabled>
+                <svg viewBox="0 0 20 20" width="18" height="18" fill="none" aria-hidden="true">
+                  <path d="M10 3.25v9.5m0 0L6.5 9.25M10 12.75l3.5-3.5M3.75 15.75h12.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+                <span id="startDownloadLabel">Download in 1080p</span>
+              </button>
+            </div>
+          </div>
+        </form>
+      </section>
+
+      <section class="card queue-card" aria-labelledby="queueHeading">
+        <div class="queue-header">
+          <div class="queue-title-row">
+            <h2 id="queueHeading" class="section-title">Download Queue</h2>
+            <div class="stats-pills" aria-label="Download statistics">
+              <span class="stat-chip"><strong id="statTotal">0</strong> total</span>
+              <span class="stat-chip stat-active"><strong id="statActive">0</strong> active</span>
+              <span class="stat-chip stat-done"><strong id="statDone">0</strong> done</span>
+              <span class="stat-chip stat-failed"><strong id="statFailed">0</strong> failed</span>
+            </div>
+          </div>
+
+          <div class="queue-toolbar">
+            <div class="filter-tabs" role="tablist" aria-label="Filter downloads">
+              <button type="button" class="filter-tab is-active" data-filter="all" role="tab" aria-selected="true">All</button>
+              <button type="button" class="filter-tab" data-filter="active" role="tab" aria-selected="false">Active</button>
+              <button type="button" class="filter-tab" data-filter="completed" role="tab" aria-selected="false">Completed</button>
+              <button type="button" class="filter-tab" data-filter="failed" role="tab" aria-selected="false">Failed</button>
+            </div>
+
+            <div class="bulk-actions">
+              <button type="button" id="retryFailedBtn" class="btn btn-subtle btn-sm" hidden>Retry Failed</button>
+              <button type="button" id="cancelAllBtn" class="btn btn-subtle btn-sm" hidden>Cancel All</button>
+              <button type="button" id="clearFinishedBtn" class="btn btn-subtle btn-sm" hidden>Clear Finished</button>
+            </div>
+          </div>
+
+          <div id="overallProgressWrap" class="overall-progress" hidden>
+            <div class="overall-progress-meta">
+              <span id="overallProgressLabel">Downloading…</span>
+              <span id="overallProgressPct" class="tabular-nums">0%</span>
+            </div>
+            <progress id="overallProgressBar" max="100" value="0">0%</progress>
+          </div>
+        </div>
+
+        <div id="queueList" class="queue-list" aria-live="off">
+          <div id="emptyState" class="empty-state">
+            <div class="empty-icon" aria-hidden="true">
+              <svg viewBox="0 0 48 48" width="44" height="44" fill="none">
+                <rect x="6" y="10" width="36" height="24" rx="6" stroke="currentColor" stroke-width="2.2" opacity="0.45"/>
+                <path d="M21 18.5L29 22L21 25.5V18.5Z" fill="currentColor" opacity="0.6"/>
+                <path d="M24 34v8m0 0-4-4m4 4 4-4" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" opacity="0.7"/>
+              </svg>
+            </div>
+            <h3>Ready for your YouTube links</h3>
+            <p>
+              Paste as many video links as you like above and click <strong>Download in 1080p</strong>.
+              Videos are automatically merged with audio into crisp MP4 files.
+            </p>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Settings Modal Dialog -->
+  <dialog id="settingsDialog" closedby="any" aria-labelledby="settingsTitle">
+    <form id="settingsForm" class="dialog-content">
+      <div class="dialog-header">
+        <h2 id="settingsTitle">TubeBatch Settings</h2>
+        <button type="button" id="closeSettingsBtn" class="icon-btn" aria-label="Close settings">
+          <svg viewBox="0 0 20 20" width="18" height="18" fill="none" aria-hidden="true">
+            <path d="M5 5l10 10M15 5L5 15" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+          </svg>
+        </button>
+      </div>
+
+      <div class="dialog-body">
+        <div class="field">
+          <label for="settingOutputDir" class="field-label">Download Folder</label>
+          <div class="input-with-btn">
+            <input type="text" id="settingOutputDir" name="output_dir" required>
+            <button type="button" id="browseOutputDirBtn" class="btn btn-secondary">Browse…</button>
+          </div>
+        </div>
+
+        <div class="field-grid">
+          <div class="field">
+            <label for="settingConcurrency" class="field-label">Parallel Downloads</label>
+            <select id="settingConcurrency" name="concurrency" class="select-input">
+              <option value="1">1 at a time (safest for batches)</option>
+              <option value="2">2 at a time (recommended)</option>
+              <option value="3">3 at a time (faster)</option>
+              <option value="4">4 at a time</option>
+            </select>
+          </div>
+
+          <div class="field">
+            <label for="settingDelaySeconds" class="field-label">Delay Between Videos</label>
+            <select id="settingDelaySeconds" name="delay_seconds" class="select-input">
+              <option value="0">No delay (0s)</option>
+              <option value="2">2 seconds</option>
+              <option value="3">3 seconds (recommended)</option>
+              <option value="5">5 seconds (gentler)</option>
+              <option value="10">10 seconds (very safe)</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="settingFilenameTemplate" class="field-label">Filename Format</label>
+          <select id="settingFilenameTemplate" name="filename_template" class="select-input">
+            <option value="title">Title.mp4</option>
+            <option value="title_id">Title [VideoID].mp4</option>
+            <option value="date_title">YYYY-MM-DD - Title.mp4</option>
+          </select>
+        </div>
+
+        <fieldset class="checkbox-fieldset">
+          <legend class="field-label">Options</legend>
+          <label class="checkbox-label" for="settingSkipExisting">
+            <input type="checkbox" id="settingSkipExisting" name="skip_existing">
+            <span>Skip videos that already exist in the download folder</span>
+          </label>
+          <label class="checkbox-label" for="settingFailFastAuth">
+            <input type="checkbox" id="settingFailFastAuth" name="fail_fast_auth">
+            <span>Stop remaining queued batch if YouTube cookies expire or require sign-in</span>
+          </label>
+          <label class="checkbox-label" for="settingEmbedMetadata">
+            <input type="checkbox" id="settingEmbedMetadata" name="embed_metadata">
+            <span>Embed video title &amp; upload metadata in MP4</span>
+          </label>
+          <label class="checkbox-label" for="settingSubtitles">
+            <input type="checkbox" id="settingSubtitles" name="write_subtitles">
+            <span>Also save English subtitles (.srt) when available</span>
+          </label>
+        </fieldset>
+
+        <details id="proxyDetails" class="advanced-section">
+          <summary>Proxy Settings (HTTP, HTTPS, SOCKS5)</summary>
+          <div class="advanced-body">
+            <label class="checkbox-label" for="settingProxyEnabled">
+              <input type="checkbox" id="settingProxyEnabled" name="proxy_enabled">
+              <span>Route downloads through a proxy server</span>
+            </label>
+
+            <div class="field">
+              <label for="settingProxyUrl" class="field-label">Proxy URL</label>
+              <div class="input-with-btn">
+                <input
+                  type="text"
+                  id="settingProxyUrl"
+                  name="proxy_url"
+                  spellcheck="false"
+                  placeholder="http://127.0.0.1:8080 or socks5://user:pass@host:1080"
+                >
+                <button type="button" id="testProxyBtn" class="btn btn-secondary">Test Proxy</button>
+              </div>
+              <p class="field-help">
+                Supports <code>http://</code>, <code>https://</code>, <code>socks4://</code>, <code>socks5://</code>, and <code>socks5h://</code> (with optional <code>user:pass@</code>).
+              </p>
+              <p id="proxyTestResult" class="proxy-test-result" hidden></p>
+            </div>
+
+            <div class="field">
+              <label for="settingGeoProxyUrl" class="field-label">Geo-Verification Proxy (optional)</label>
+              <input
+                type="text"
+                id="settingGeoProxyUrl"
+                name="geo_verification_proxy"
+                spellcheck="false"
+                placeholder="Optional secondary proxy used only for geo checks"
+              >
+            </div>
+          </div>
+        </details>
+
+        <details id="cookiesDetails" class="advanced-section">
+          <summary>Cookies &amp; Channel Authentication (for age-restricted/private videos)</summary>
+          <div class="advanced-body">
+            <p class="field-help">
+              Only needed if YouTube asks you to sign in or you are downloading age-restricted/private videos from your channel.
+              For best reliability on Windows, choose <strong>Firefox</strong> or export a Netscape <code>cookies.txt</code> file and select it below.
+            </p>
+            <div class="field">
+              <label for="settingCookiesMode" class="field-label">Cookie Source</label>
+              <select id="settingCookiesMode" name="cookies_mode" class="select-input">
+                <option value="none">None (public &amp; unlisted videos)</option>
+                <option value="file">cookies.txt file</option>
+                <option value="browser">Read from browser</option>
+              </select>
+            </div>
+
+            <div id="cookiesBrowserField" class="field-grid" hidden>
+              <div class="field">
+                <label for="settingCookiesBrowser" class="field-label">Browser</label>
+                <select id="settingCookiesBrowser" name="cookies_browser" class="select-input">
+                  <option value="firefox">Firefox (most reliable on Windows)</option>
+                  <option value="edge">Microsoft Edge</option>
+                  <option value="chrome">Google Chrome</option>
+                  <option value="brave">Brave</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="settingCookiesProfile" class="field-label">Profile Name (optional)</label>
+                <input type="text" id="settingCookiesProfile" name="cookies_profile" placeholder="Default (or e.g. ytdl)">
+              </div>
+            </div>
+
+            <label id="autoRefreshCookiesWrap" class="checkbox-label" for="settingAutoRefreshCookies" hidden>
+              <input type="checkbox" id="settingAutoRefreshCookies" name="auto_refresh_cookies">
+              <span>Auto-refresh Firefox cookies &amp; retry once if YouTube rotates them</span>
+            </label>
+
+            <div id="cookiesFileField" class="field" hidden>
+              <label for="settingCookiesFile" class="field-label">Path to cookies.txt</label>
+              <div class="input-with-btn">
+                <input type="text" id="settingCookiesFile" name="cookies_file" placeholder="/path/to/cookies.txt">
+                <button type="button" id="browseCookiesBtn" class="btn btn-secondary">Browse…</button>
+              </div>
+            </div>
+          </div>
+        </details>
+
+        <div id="updatesSection" class="maintenance-box deps-box">
+          <div class="deps-header">
+            <div>
+              <div class="maintenance-title">Dependencies &amp; Updates</div>
+              <div id="ytdlpVersionDetail" class="field-help">Checking environment…</div>
+            </div>
+            <div class="deps-actions">
+              <button type="button" id="checkUpdatesBtn" class="btn btn-subtle btn-sm">Check Now</button>
+              <button type="button" id="updateAllDepsBtn" class="btn btn-secondary btn-sm">Update All</button>
+            </div>
+          </div>
+
+          <div class="deps-toggles">
+            <label class="checkbox-label" for="settingAutoCheckUpdates">
+              <input type="checkbox" id="settingAutoCheckUpdates" name="auto_check_updates">
+              <span>Check for dependency updates on load</span>
+            </label>
+            <label class="checkbox-label" for="settingAutoUpdateOnStart">
+              <input type="checkbox" id="settingAutoUpdateOnStart" name="auto_update_on_start">
+              <span>Automatically install updates on startup</span>
+            </label>
+          </div>
+
+          <p id="depsStatusBanner" class="proxy-test-result" hidden></p>
+          <ul id="depsList" class="deps-list" aria-label="Installed dependencies"></ul>
+        </div>
+      </div>
+
+      <div class="dialog-footer">
+        <button type="button" id="cancelSettingsBtn" class="btn btn-subtle">Cancel</button>
+        <button type="submit" class="btn btn-primary">Save Settings</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- In-Browser Folder / File Picker Dialog -->
+  <dialog id="fsPickerDialog" closedby="any" aria-labelledby="fsPickerTitle">
+    <div class="dialog-content fs-dialog-content">
+      <div class="dialog-header">
+        <h2 id="fsPickerTitle">Choose Download Folder</h2>
+        <button type="button" id="closeFsPickerBtn" class="icon-btn" aria-label="Close folder picker">
+          <svg viewBox="0 0 20 20" width="18" height="18" fill="none" aria-hidden="true">
+            <path d="M5 5l10 10M15 5L5 15" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+          </svg>
+        </button>
+      </div>
+
+      <div class="dialog-body fs-dialog-body">
+        <div id="fsShortcutsBar" class="fs-shortcuts" aria-label="Quick access folders and drives"></div>
+
+        <form id="fsPathForm" class="fs-path-bar">
+          <button type="button" id="fsUpBtn" class="btn btn-secondary btn-sm" title="Go to parent folder">↑ Up</button>
+          <label for="fsPathInput" class="visually-hidden">Folder path</label>
+          <input type="text" id="fsPathInput" spellcheck="false" autocomplete="off" placeholder="Enter folder path">
+          <button type="submit" class="btn btn-secondary btn-sm">Go</button>
+          <button type="button" id="fsNewFolderToggleBtn" class="btn btn-subtle btn-sm">+ New Folder</button>
+        </form>
+
+        <form id="fsNewFolderForm" class="fs-new-folder-bar" hidden>
+          <label for="fsNewFolderInput" class="visually-hidden">New folder name</label>
+          <input type="text" id="fsNewFolderInput" placeholder="New folder name">
+          <button type="submit" class="btn btn-primary btn-sm">Create</button>
+          <button type="button" id="fsNewFolderCancelBtn" class="btn btn-subtle btn-sm">Cancel</button>
+        </form>
+
+        <p id="fsErrorMsg" class="job-error" hidden></p>
+
+        <div class="fs-list-wrap">
+          <ul id="fsEntriesList" class="fs-list"></ul>
+        </div>
+      </div>
+
+      <div class="dialog-footer fs-dialog-footer">
+        <code id="fsSelectedPreview" class="fs-selected-preview"></code>
+        <div class="fs-footer-actions">
+          <button type="button" id="cancelFsPickerBtn" class="btn btn-subtle">Cancel</button>
+          <button type="button" id="confirmFsPickerBtn" class="btn btn-primary">Select This Folder</button>
+        </div>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- Toast notifications region -->
+  <div id="toastRegion" class="toast-region" role="region" aria-label="Notifications"></div>
+  <p class="visually-hidden">Status announcements</p>
+  <div id="srAnnouncer" class="visually-hidden" aria-live="polite" aria-atomic="true"></div>
+
+  <script type="module" src="/static/app.js"></script>
+</body>
+</html>

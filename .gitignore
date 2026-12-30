@@ -1,0 +1,32 @@
+# Local runtime & secrets (never commit)
+settings.json
+cookies.txt
+*.cookies.txt
+*_cookies.txt
+.env
+.env.*
+
+# Downloaded media
+downloads/
+*.mp4
+*.mkv
+*.webm
+*.m4a
+*.mp3
+*.part
+*.ytdl
+
+# Python environment & caches
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+
+# OS & editor files
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/
