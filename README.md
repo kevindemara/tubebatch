@@ -15,6 +15,12 @@
 
 Use it through the **local browser UI**, run it **on demand from the CLI** (zero background resource usage), route traffic through **HTTP/HTTPS/SOCKS5 proxies**, or connect it natively to **Codex**, **Claude Code**, and **Antigravity** via CLI or its built-in **MCP server**.
 
+## Demo
+
+This 23-second silent demo shows a sample download queue, proxy settings, and how an MCP agent spots duplicate links.
+
+https://github.com/user-attachments/assets/6f5ab6d5-9878-46fd-b7d9-0c084187e648
+
 ---
 
 ## Highlights
