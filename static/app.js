@@ -17,6 +17,7 @@ const state = {
   system: null,
   updateInfo: null,
   initialUpdateCheckDone: false,
+  submitting: false,
   filter: 'all',
   eventSource: null,
 };
@@ -62,6 +63,7 @@ const el = {
   browseOutputDirBtn: document.getElementById('browseOutputDirBtn'),
   settingConcurrency: document.getElementById('settingConcurrency'),
   settingDelaySeconds: document.getElementById('settingDelaySeconds'),
+  settingBatchThreshold: document.getElementById('settingBatchThreshold'),
   settingFilenameTemplate: document.getElementById('settingFilenameTemplate'),
   settingSkipExisting: document.getElementById('settingSkipExisting'),
   settingFailFastAuth: document.getElementById('settingFailFastAuth'),
@@ -127,7 +129,8 @@ function updateInputFeedback() {
 
   el.linkCountBadge.textContent = count === 1 ? '1 link detected' : `${count} links detected`;
   el.linkCountBadge.classList.toggle('has-links', count > 0);
-  el.startDownloadBtn.disabled = count === 0;
+  el.startDownloadBtn.disabled = state.submitting || count === 0;
+  if (state.submitting) return;
 
   if (count === 0) {
     el.startDownloadLabel.textContent = `Download in ${qLabel}`;
@@ -633,25 +636,53 @@ function upsertJob(job) {
 }
 
 // Actions
+function confirmBatch(batch, changed) {
+  const dialog = document.getElementById('batchDialog');
+  const count = batch.resolved_count;
+  const videos = count === 1 ? '1 video' : `${count} videos`;
+  document.getElementById('batchTitle').textContent = changed ? 'Batch changed. Confirm again' : 'Confirm batch';
+  document.getElementById('batchSummary').textContent =
+    `Queue ${videos} (${QUALITY_LABELS[batch.quality]}) in this folder?`;
+  document.getElementById('batchFolder').textContent = batch.output_dir;
+  const limit = batch.batch_confirm_threshold;
+  const reason = changed ? 'Review the updated batch before continuing.'
+    : limit === 0 ? 'You chose to confirm every batch.'
+    : `TubeBatch asks before queuing more than ${limit} ${limit === 1 ? 'video' : 'videos'}.`;
+  const skipped = batch.duplicates_skipped;
+  document.getElementById('batchDetails').textContent = skipped
+    ? `${reason} Skipped ${skipped} duplicate${skipped === 1 ? '' : 's'}.` : reason;
+  const errors = document.getElementById('batchErrors');
+  errors.hidden = !batch.errors.length;
+  errors.textContent = batch.errors.join(' ');
+  document.getElementById('approveBatch').textContent = `Queue ${videos}`;
+  dialog.returnValue = 'cancel';
+  return new Promise(resolve => {
+    dialog.addEventListener('close', () => resolve(dialog.returnValue === 'approve'), { once: true });
+    dialog.showModal();
+  });
+}
+
 async function submitLinks(event) {
   event.preventDefault();
   const text = el.urlInput.value.trim();
-  if (!text) return;
+  if (!text || state.submitting) return;
 
+  state.submitting = true;
   el.startDownloadBtn.disabled = true;
-  el.startDownloadLabel.textContent = 'Adding to queue…';
+  el.startDownloadLabel.textContent = 'Checking links…';
 
   try {
-    const res = await api('/api/downloads', {
-      method: 'POST',
-      body: JSON.stringify({
-        text,
-        quality: el.qualitySelect.value,
-      }),
-    });
+    const request = { text, quality: el.qualitySelect.value };
+    let res;
+    while (true) {
+      res = await api('/api/downloads', { method: 'POST', body: JSON.stringify(request) });
+      if (!res.confirmation_required) break;
+      if (!await confirmBatch(res, Boolean(request.confirmation_token))) return;
+      request.confirmation_token = res.confirmation_token;
+    }
 
     if (res.added && res.added.length > 0) {
-      el.urlInput.value = '';
+      if (el.urlInput.value.trim() === text) el.urlInput.value = '';
       const msg = res.added.length === 1
         ? 'Added 1 video to the download queue.'
         : `Added ${res.added.length} videos to the download queue.`;
@@ -669,6 +700,7 @@ async function submitLinks(event) {
   } catch (err) {
     showToast(err.message, 'error');
   } finally {
+    state.submitting = false;
     updateInputFeedback();
   }
 }
@@ -1050,6 +1082,7 @@ function openSettingsDialog(focusSection = null) {
     el.settingOutputDir.value = state.settings.output_dir || '';
     el.settingConcurrency.value = String(state.settings.concurrency || 2);
     el.settingDelaySeconds.value = String(state.settings.delay_seconds ?? 3);
+    el.settingBatchThreshold.value = String(state.settings.batch_confirm_threshold);
     el.settingFilenameTemplate.value = state.settings.filename_template || 'title';
     el.settingSkipExisting.checked = Boolean(state.settings.skip_existing);
     el.settingFailFastAuth.checked = state.settings.fail_fast_auth !== false;
@@ -1129,6 +1162,7 @@ async function saveSettings(event) {
     output_dir: el.settingOutputDir.value.trim(),
     concurrency: Number(el.settingConcurrency.value),
     delay_seconds: Number(el.settingDelaySeconds.value),
+    batch_confirm_threshold: el.settingBatchThreshold.valueAsNumber,
     filename_template: el.settingFilenameTemplate.value,
     skip_existing: el.settingSkipExisting.checked,
     fail_fast_auth: el.settingFailFastAuth.checked,

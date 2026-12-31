@@ -52,6 +52,11 @@ def build_parser() -> argparse.ArgumentParser:
         help="Quality preset (defaults to saved settings.json, usually 1080p).",
     )
     parser.add_argument(
+        "--confirm-batch",
+        metavar="TOKEN",
+        help="Confirm the exact batch from a previous confirmation request.",
+    )
+    parser.add_argument(
         "--concurrency",
         type=int,
         default=None,
@@ -284,7 +289,29 @@ def run_cli(argv: list[str] | None = None, settings_path: Path | None = None) ->
 
         mgr.settings.sanitized()
 
-        added_res = mgr.add_from_text(text, quality=mgr.settings.quality)
+        token = args.confirm_batch
+        while True:
+            added_res = mgr.add_from_text(text, quality=mgr.settings.quality, confirmation_token=token)
+            if not added_res.get("confirmation_required"):
+                break
+            token = added_res["confirmation_token"]
+            if args.as_json:
+                print(json.dumps({**added_res, "ok": False, "results": []}, indent=2))
+                return 3
+            print(
+                f"Resolved {added_res['resolved_count']} videos ({mgr.settings.quality}) "
+                f"for {mgr.settings.output_dir}. Nothing queued yet.",
+                file=sys.stderr,
+            )
+            for error in added_res["errors"]:
+                print(f"ERROR: {error}", file=sys.stderr)
+            if args.quiet or not sys.stdin.isatty():
+                print(f"To approve, repeat the command with --confirm-batch {token}", file=sys.stderr)
+                return 3
+            print("Queue this batch? [y/N] ", end="", file=sys.stderr, flush=True)
+            if sys.stdin.readline().strip().lower() not in ("y", "yes"):
+                return 3
+
         added_jobs: list[dict[str, Any]] = added_res.get("added") or []
         expand_errors: list[str] = added_res.get("errors") or []
 

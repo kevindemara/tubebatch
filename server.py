@@ -16,7 +16,7 @@ from typing import Any
 from fastapi import FastAPI, HTTPException, Query, Request
 from fastapi.responses import FileResponse, JSONResponse, StreamingResponse
 from fastapi.staticfiles import StaticFiles
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 
 from downloader import (
     BASE_DIR,
@@ -38,6 +38,7 @@ if STATIC_DIR.exists():
 class DownloadRequest(BaseModel):
     text: str
     quality: str | None = None
+    confirmation_token: str | None = None
 
 
 class OpenFolderRequest(BaseModel):
@@ -47,6 +48,7 @@ class OpenFolderRequest(BaseModel):
 
 class SettingsUpdateRequest(BaseModel):
     output_dir: str | None = None
+    batch_confirm_threshold: int | None = Field(default=None, ge=0, strict=True)
     quality: str | None = None
     concurrency: int | None = None
     filename_template: str | None = None
@@ -121,7 +123,7 @@ async def sse_events(request: Request) -> StreamingResponse:
 async def add_downloads(req: DownloadRequest) -> JSONResponse:
     if not req.text or not req.text.strip():
         raise HTTPException(status_code=400, detail="Please paste at least one YouTube link.")
-    result = await asyncio.to_thread(manager.add_from_text, req.text, req.quality)
+    result = await asyncio.to_thread(manager.add_from_text, req.text, req.quality, req.confirmation_token)
     return JSONResponse(result)
 
 

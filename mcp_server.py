@@ -34,7 +34,9 @@ TOOLS: list[dict[str, Any]] = [
         "description": (
             "Download one or more YouTube videos (including Shorts, YouTube Studio links, "
             "playlists, and channel /videos URLs) in 1080p MP4 by default. Uses bundled ffmpeg, "
-            "Node.js JS-challenge support, saved cookies, and optional proxy configuration."
+            "Node.js JS-challenge support, saved cookies, and optional proxy configuration. "
+            "If confirmation_required is true, show the resolved count and ask the user "
+            "before retrying with the returned confirmation_token. Never auto-confirm."
         ),
         "inputSchema": {
             "type": "object",
@@ -43,6 +45,10 @@ TOOLS: list[dict[str, Any]] = [
                     "type": "array",
                     "items": {"type": "string"},
                     "description": "List of YouTube URLs to download.",
+                },
+                "confirmation_token": {
+                    "type": "string",
+                    "description": "Omit initially. Only pass the returned token after the user approves this batch.",
                 },
                 "output_dir": {
                     "type": "string",
@@ -242,7 +248,20 @@ def execute_tool(name: str, arguments: dict[str, Any], settings_path: Path = SET
             mgr = DownloadManager(settings_path=settings_path)
             try:
                 _configure_manager(mgr, arguments)
-                added_res = mgr.add_from_text(text, quality=mgr.settings.quality)
+                added_res = mgr.add_from_text(
+                    text, quality=mgr.settings.quality, confirmation_token=arguments.get("confirmation_token")
+                )
+                if added_res.get("confirmation_required"):
+                    return {
+                        **added_res,
+                        "ok": False,
+                        "results": [],
+                        "message": (
+                            f"Resolved {added_res['resolved_count']} videos. Nothing was queued. "
+                            "Ask the user for approval before repeating this call with the returned "
+                            "confirmation_token. Do not split the batch to avoid confirmation."
+                        ),
+                    }, False
                 added_jobs = added_res.get("added") or []
                 expand_errors = added_res.get("errors") or []
 

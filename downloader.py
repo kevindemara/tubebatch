@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import asyncio
+import hashlib
 import json
 import os
 import re
@@ -25,6 +26,7 @@ import yt_dlp
 
 BASE_DIR = Path(__file__).resolve().parent
 DEFAULT_DOWNLOAD_DIR = BASE_DIR / "downloads"
+DEFAULT_BATCH_CONFIRM_THRESHOLD = 25
 SETTINGS_FILE = Path(os.environ["TUBEBATCH_SETTINGS"]).expanduser() if os.environ.get("TUBEBATCH_SETTINGS") else (BASE_DIR / "settings.json")
 
 ANSI_RE = re.compile(r"\x1b\[[0-9;]*m")
@@ -446,6 +448,7 @@ class AppSettings:
     auto_refresh_cookies: bool = True
     auto_check_updates: bool = True
     auto_update_on_start: bool = False
+    batch_confirm_threshold: int = DEFAULT_BATCH_CONFIRM_THRESHOLD
 
     def to_dict(self) -> dict[str, Any]:
         return asdict(self)
@@ -486,6 +489,8 @@ class AppSettings:
         if self.quality not in QUALITY_PRESETS:
             self.quality = "1080p"
         self.concurrency = max(1, min(4, int(self.concurrency or 2)))
+        if type(self.batch_confirm_threshold) is not int or self.batch_confirm_threshold < 0:
+            self.batch_confirm_threshold = DEFAULT_BATCH_CONFIRM_THRESHOLD
         if self.filename_template not in FILENAME_TEMPLATES:
             self.filename_template = "title"
         if self.cookies_mode not in ("none", "browser", "file"):
@@ -778,54 +783,60 @@ class DownloadManager:
                     }
                 )
 
+        # A video can occur in multiple collections and as a direct link.
+        unique: dict[str, dict[str, Any]] = {}
+        for video in videos:
+            key = video.get("video_id") or video["url"]
+            unique.setdefault(key, video)
         return {
-            "count": len(videos),
-            "duplicates_skipped": duplicates,
-            "items": videos,
+            "count": len(unique),
+            "duplicates_skipped": duplicates + len(videos) - len(unique),
+            "items": list(unique.values()),
             "errors": errors,
         }
 
-    def add_from_text(self, text: str, quality: str | None = None) -> dict[str, Any]:
-        parsed_links, duplicates = extract_youtube_links(text)
-        chosen_quality = quality if quality in QUALITY_PRESETS else self.settings.quality
-        errors: list[str] = []
-        expanded_videos: list[dict[str, Any]] = []
-
-        for item in parsed_links:
-            if item.kind in ("playlist", "channel"):
-                try:
-                    videos = self._expand_collection(item.url)
-                    if not videos:
-                        errors.append(f"No videos found at {item.url}")
-                    expanded_videos.extend(videos)
-                except Exception as exc:
-                    errors.append(f"Could not read {item.url}: {clean_error_text(str(exc))}")
-            else:
-                expanded_videos.append(
-                    {
-                        "url": item.url,
-                        "video_id": item.video_id,
-                        "title": item.url,
-                        "channel": "",
-                        "duration": None,
-                    }
-                )
-
+    def add_from_text(
+        self, text: str, quality: str | None = None, confirmation_token: str | None = None
+    ) -> dict[str, Any]:
+        resolved = self.inspect_text(text)
+        duplicates = resolved["duplicates_skipped"]
+        errors = resolved["errors"]
         added_jobs: list[DownloadJob] = []
         with self._lock:
-            active_keys: set[str] = set()
-            for existing in self._jobs.values():
-                if existing.status in ("queued", "fetching", "downloading", "merging"):
-                    k = f"v:{existing.video_id}" if existing.video_id else f"u:{existing.url.lower()}"
-                    active_keys.add(k)
+            chosen_quality = quality if quality in QUALITY_PRESETS else self.settings.quality
+            active_keys = {
+                job.video_id or job.url for job in self._jobs.values()
+                if job.status in ("queued", "fetching", "downloading", "merging")
+            }
+            pending = [
+                v for v in resolved["items"]
+                if (v.get("video_id") or v["url"]) not in active_keys
+            ]
+            count = len(pending)
+            duplicates += resolved["count"] - count
+            threshold = self.settings.batch_confirm_threshold
+            if count and (count > threshold or confirmation_token is not None):
+                # Stateless so a new CLI process can confirm. Recheck the actual
+                # video IDs, not just the count, before creating any jobs.
+                batch = [
+                    [v.get("video_id") or v["url"] for v in pending],
+                    chosen_quality, self.settings.output_dir, self.settings.skip_existing,
+                ]
+                token = hashlib.sha256(json.dumps(batch).encode()).hexdigest()[:24]
+                if confirmation_token != token:
+                    return {
+                        "confirmation_required": True,
+                        "confirmation_token": token,
+                        "resolved_count": count,
+                        "batch_confirm_threshold": threshold,
+                        "quality": chosen_quality,
+                        "output_dir": self.settings.output_dir,
+                        "added": [],
+                        "duplicates_skipped": duplicates,
+                        "errors": errors,
+                    }
 
-            for v in expanded_videos:
-                key = f"v:{v['video_id']}" if v.get("video_id") else f"u:{v['url'].lower()}"
-                if key in active_keys:
-                    duplicates += 1
-                    continue
-                active_keys.add(key)
-
+            for v in pending:
                 job = DownloadJob(
                     id=uuid.uuid4().hex[:12],
                     url=v["url"],
@@ -1197,6 +1208,9 @@ class DownloadManager:
                     info = ydl.extract_info(job.url, download=False)
                     if not info:
                         raise RuntimeError(logger.last_error or "Could not fetch video information.")
+                    # A nested playlist must never turn one confirmed job into many.
+                    if "entries" in info or info.get("_type") in ("playlist", "multi_video"):
+                        raise RuntimeError("This entry is a collection. Add its URL separately to review the batch.")
 
                     if job._cancel_event.is_set():
                         raise DownloadCancelled()

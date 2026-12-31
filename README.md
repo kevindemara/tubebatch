@@ -29,6 +29,7 @@ https://github.com/user-attachments/assets/6f5ab6d5-9878-46fd-b7d9-0c084187e648
 |---|---|
 | **1080p MP4 by Default** | Automatically fetches 1080p H.264 video + AAC audio and merges into `.mp4` via bundled `ffmpeg` (`imageio-ffmpeg`). Presets also include Best-Codec 1080p, Highest Available (up to 4K), 720p, and Audio-Only M4A. |
 | **Smart Bulk Link Parsing** | Extracts and deduplicates links from pasted lists or messy text: `youtube.com/watch`, `youtu.be`, Shorts, Live, **YouTube Studio** (`studio.youtube.com/video/<id>/edit`), playlists, and channel `/videos` pages. |
+| **Large batch confirmation** | Review the count before queuing more than 25 videos in the [web UI, CLI or MCP](#large-batch-confirmation). Adjust the limit in Settings. |
 | **Modern Local Browser UI** | Adaptive light/dark UI with live SSE progress, speed & ETA, parallel downloads (1–4), in-browser folder picker, retry/cancel, skip-existing files, and automatic dependency update checks + one-click **Update All**. |
 | **Configurable Proxy Support** | Supports `http://`, `https://`, `socks4://`, `socks4a://`, `socks5://`, and `socks5h://` (with optional `user:pass@` authentication), geo-verification proxy, live **Test Proxy**, and automatic credential redaction. |
 | **Cookies & Auth** | Optional browser cookies (Firefox recommended on Windows) or Netscape `cookies.txt` for age-restricted, private, or members-only videos on your own channel. |
@@ -82,6 +83,33 @@ python -m venv .venv
 
 All UI settings persist locally to `settings.json` (git-ignored).
 
+## Large batch confirmation
+
+By default, **up to 25 videos** start automatically. If one channel link resolves to 26 or more videos, TubeBatch queues **none** of them until you approve. The same rule applies to playlists, pasted links and mixed batches.
+
+TubeBatch expands collections, removes duplicates and excludes videos already active in the same queue. The count includes files that may later be skipped on disk. To change the limit across all three interfaces, open **Settings → Confirm batches over this many videos** or set `batch_confirm_threshold` in `settings.json`. Set it to `0` to confirm every nonempty batch.
+
+- **Web UI** — Review the count, quality and destination. Select **Queue** to proceed or **Cancel** to keep editing the links.
+- **CLI** — Respond to the terminal prompt. Pressing Enter declines. With `--json`, `--quiet` or noninteractive input, the CLI exits with code `3` without waiting for input. After approval, repeat the command with `--confirm-batch <TOKEN>`. JSON callers get the token in `confirmation_token`.
+- **MCP** — Call `download_youtube_videos` without a token. When `confirmation_required` is true, the agent should show the count and destination, ask the user, and stop until they approve. The tool returns a normal MCP result with `ok: false` and no downloads.
+
+Example response excerpt for a channel with 142 videos
+
+```json
+{
+  "ok": false,
+  "confirmation_required": true,
+  "resolved_count": 142,
+  "batch_confirm_threshold": 25,
+  "confirmation_token": "<returned token>",
+  "results": []
+}
+```
+
+After approval, repeat the same MCP call with `"confirmation_token": "<returned token>"` added to its arguments. TubeBatch resolves the links again. If the videos, their order, quality, destination or overwrite setting changed, review the new request. The token identifies a batch and can be reused for that exact batch, so agents must ask before submitting it.
+
+To preview links without starting even a small batch, use `inspect_youtube_urls`.
+
 ---
 
 ## On-Demand CLI (Zero Background Process)
@@ -107,6 +135,7 @@ tubebatch.cmd "https://www.youtube.com/watch?v=VIDEO_ID" --out "C:\Videos\YouTub
 | `--out`, `-o <DIR>` | Override destination folder for this run |
 | `--quality`, `-q <PRESET>` | `1080p` (default), `1080p_best`, `best`, `720p`, `audio` |
 | `--urls-file`, `-f <FILE>` | Read YouTube URLs from a text file |
+| `--confirm-batch <TOKEN>` | Approve the previously reviewed batch of videos |
 | `--concurrency <1-4>` | Number of parallel downloads |
 | `--filename-template <NAME>` | `title`, `title_id`, or `date_title` |
 | `--overwrite` | Re-download even if the output file already exists |
@@ -127,7 +156,7 @@ tubebatch.cmd "https://www.youtube.com/watch?v=VIDEO_ID" --out "C:\Videos\YouTub
 
 ### JSON Response Schema (`--json`)
 
-Exit code `0` means every item completed (or was skipped because the file already exists); non-zero indicates an error.
+Exit code `0` means every item completed or was skipped because the file already exists. Codes `1` and `2` indicate errors. Code `3` means [batch confirmation](#large-batch-confirmation) is pending or was declined.
 
 ```json
 {
@@ -226,7 +255,7 @@ TubeBatch works with **Codex**, **Claude Code**, and **Antigravity** in two ways
 
 1. **On-Demand CLI (`tubebatch.cmd` / `tubebatch.sh`)** — Zero background server; spawns only during a download, returns clean JSON on `stdout`, and exits immediately.
 2. **Built-in MCP stdio Server (`mcp_server.py`)** — Zero extra dependencies; exposes four native tools:
-   - `download_youtube_videos` — Download one or more URLs in 1080p MP4 (`output_dir`, `quality`, `proxy`, `no_proxy`, `overwrite`, `cookies_browser`, `cookies_file`, `concurrency`).
+   - `download_youtube_videos` — Download one or more URLs with the selected quality (`output_dir`, `quality`, `proxy`, `no_proxy`, `overwrite`, `cookies_browser`, `cookies_file`, `concurrency`). [Large batches](#large-batch-confirmation) require a second call with `confirmation_token` after user approval.
    - `inspect_youtube_urls` — Parse/normalize pasted URLs and expand playlists or channels without downloading.
    - `get_downloader_status` — Inspect `yt-dlp`/`ffmpeg`/Node.js readiness and redacted settings.
    - `test_proxy` — Verify HTTP/HTTPS/SOCKS proxy connectivity to YouTube.
@@ -252,6 +281,7 @@ Rules:
 - Do not start `run.py` or `Launch TubeBatch.bat`; the CLI runs on demand and exits automatically when done.
 - Optional flags: `--urls-file <path>`, `--proxy <url>`, `--no-proxy`, `--overwrite`.
 - Parse `stdout` as JSON and read `results[].filepath`. Exit code `0` means success (`completed` or `skipped`).
+- On exit code `3`, show `resolved_count` and ask for approval. Only then repeat with `--confirm-batch <confirmation_token>`.
 ```
 
 *(Ensure your Codex automation profile permits outbound network access and read access to the `tubebatch` folder plus your Firefox profile or `cookies.txt` file if authentication is required.)*
@@ -290,6 +320,7 @@ Download YouTube videos on demand in 1080p MP4 via:
 `C:\path\to\tubebatch\tubebatch.cmd "<URL>" --out "<OUTPUT_DIR>" --quality 1080p --json --quiet`
 (or `/path/to/tubebatch/tubebatch.sh` on macOS/Linux).
 Parse `stdout` as JSON and read `results[].filepath`. Pass `--proxy "<URL>"` when routing through a proxy.
+On exit code `3`, show `resolved_count` and ask for approval. Only then repeat with `--confirm-batch <confirmation_token>`.
 ```
 
 ---
@@ -327,6 +358,7 @@ When downloading YouTube videos, invoke the local TubeBatch CLI instead of launc
 
 Optional flags: `--urls-file <path>`, `--proxy <url>`, `--no-proxy`, `--quality <1080p|1080p_best|best|720p|audio>`, `--overwrite`.
 Parse JSON from `stdout` and read `results[].filepath`. The CLI exits cleanly when finished.
+On exit code `3`, show `resolved_count` and ask for approval. Only then repeat with `--confirm-batch <confirmation_token>`.
 ```
 
 ---

@@ -556,6 +556,7 @@ textarea#urlInput::placeholder {
 }
 
 .select-input,
+input[type="number"],
 input[type="text"] {
   font: inherit;
   font-size: 0.88rem;
@@ -977,10 +978,15 @@ dialog::backdrop {
 
 .dialog-footer {
   display: flex;
+  flex-wrap: wrap;
   justify-content: flex-end;
   gap: 0.5rem;
   padding: 0.9rem 1.25rem;
   border-top: 1px solid var(--border);
+}
+
+#batchDialog .dialog-body {
+  overflow-wrap: anywhere;
 }
 
 .field {
