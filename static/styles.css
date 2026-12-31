@@ -221,33 +221,25 @@ kbd {
 .brand {
   display: flex;
   align-items: center;
-  gap: 0.8rem;
+  gap: 0.65rem;
 }
 
 .brand-mark {
-  width: 44px;
-  height: 44px;
-  border-radius: 13px;
-  background: linear-gradient(145deg, #f43f5e 0%, #dc2626 52%, #991b1b 100%);
-  color: #ffffff;
-  display: grid;
-  place-items: center;
   flex-shrink: 0;
-  box-shadow: 0 4px 14px rgb(220 38 38 / 0.3);
 }
 
 .brand-heading-row {
   display: flex;
   align-items: center;
-  gap: 0.45rem;
+  gap: 0.65rem;
 }
 
 .brand-title {
   margin: 0;
-  font-size: 1.3rem;
-  font-weight: 800;
-  letter-spacing: -0.025em;
-  line-height: 1.15;
+}
+
+.brand-title img {
+  display: block;
 }
 
 .brand-pill {
@@ -257,6 +249,7 @@ kbd {
   border-radius: 6px;
   background: var(--brand-soft);
   color: var(--brand);
+  color: light-dark(var(--brand-light), #ff8989);
   font-size: 0.7rem;
   font-weight: 750;
   letter-spacing: 0.02em;
@@ -267,6 +260,19 @@ kbd {
   margin: 0.1rem 0 0;
   font-size: 0.84rem;
   color: var(--text-muted);
+}
+
+.brand-subtitle span::before {
+  content: "· ";
+}
+
+@media (max-width: 27rem) {
+  .brand-subtitle span {
+    display: block;
+  }
+  .brand-subtitle span::before {
+    content: none;
+  }
 }
 
 .header-actions {

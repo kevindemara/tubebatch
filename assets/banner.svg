@@ -1,57 +1,47 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 260" fill="none" role="img" aria-label="TubeBatch — Local 1080p YouTube Bulk Downloader">
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 1120 260" role="img" aria-label="TubeBatch — Local 1080p YouTube bulk downloader">
   <defs>
-    <linearGradient id="cardBg" x1="0" y1="0" x2="1120" y2="260" gradientUnits="userSpaceOnUse">
-      <stop offset="0%" stop-color="#11141b"/>
-      <stop offset="55%" stop-color="#171b24"/>
-      <stop offset="100%" stop-color="#1e1519"/>
+    <linearGradient id="red" x1="25%" y1="0%" x2="70%" y2="100%">
+      <stop stop-color="#ff573d"/>
+      <stop offset="0.52" stop-color="#f62435"/>
+      <stop offset="1" stop-color="#ca1033"/>
     </linearGradient>
-    <linearGradient id="accentGrad" x1="64" y1="54" x2="176" y2="178" gradientUnits="userSpaceOnUse">
-      <stop offset="0%" stop-color="#f43f5e"/>
-      <stop offset="50%" stop-color="#dc2626"/>
-      <stop offset="100%" stop-color="#991b1b"/>
+    <linearGradient id="background" x2="100%" y2="25%">
+      <stop stop-color="#171a23"/>
+      <stop offset="0.6" stop-color="#101218"/>
+      <stop offset="1" stop-color="#42141f"/>
     </linearGradient>
-    <radialGradient id="glow" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(155 130) rotate(12) scale(360 220)">
-      <stop offset="0%" stop-color="#ef4444" stop-opacity="0.28"/>
-      <stop offset="100%" stop-color="#ef4444" stop-opacity="0"/>
-    </radialGradient>
+    <clipPath id="frame">
+      <rect width="1120" height="260" rx="24"/>
+    </clipPath>
   </defs>
-
-  <rect x="2" y="2" width="1116" height="256" rx="22" fill="url(#cardBg)" stroke="#2b3140" stroke-width="2"/>
-  <rect x="2" y="2" width="1116" height="256" rx="22" fill="url(#glow)"/>
-
-  <!-- Subtle grid dots right side -->
-  <g fill="#ffffff" opacity="0.06">
-    <circle cx="940" cy="48" r="2.2"/><circle cx="972" cy="48" r="2.2"/><circle cx="1004" cy="48" r="2.2"/><circle cx="1036" cy="48" r="2.2"/><circle cx="1068" cy="48" r="2.2"/>
-    <circle cx="940" cy="80" r="2.2"/><circle cx="972" cy="80" r="2.2"/><circle cx="1004" cy="80" r="2.2"/><circle cx="1036" cy="80" r="2.2"/><circle cx="1068" cy="80" r="2.2"/>
-    <circle cx="940" cy="112" r="2.2"/><circle cx="972" cy="112" r="2.2"/><circle cx="1004" cy="112" r="2.2"/><circle cx="1036" cy="112" r="2.2"/><circle cx="1068" cy="112" r="2.2"/>
-    <circle cx="940" cy="144" r="2.2"/><circle cx="972" cy="144" r="2.2"/><circle cx="1004" cy="144" r="2.2"/><circle cx="1036" cy="144" r="2.2"/><circle cx="1068" cy="144" r="2.2"/>
-    <circle cx="940" cy="176" r="2.2"/><circle cx="972" cy="176" r="2.2"/><circle cx="1004" cy="176" r="2.2"/><circle cx="1036" cy="176" r="2.2"/><circle cx="1068" cy="176" r="2.2"/>
-    <circle cx="940" cy="208" r="2.2"/><circle cx="972" cy="208" r="2.2"/><circle cx="1004" cy="208" r="2.2"/><circle cx="1036" cy="208" r="2.2"/><circle cx="1068" cy="208" r="2.2"/>
+  <g clip-path="url(#frame)">
+    <rect width="1120" height="260" fill="url(#background)"/>
+    <g transform="translate(865 0) skewX(-10)" fill="url(#red)">
+      <path id="play" d="M0 40Q0 28 10 34L156 121Q171 130 156 139L10 226Q0 232 0 220Z" opacity="0.22"/>
+      <use xlink:href="#play" x="78"/>
+      <use xlink:href="#play" x="156"/>
+    </g>
   </g>
 
-  <!-- Brand Icon -->
-  <rect x="64" y="64" width="132" height="132" rx="32" fill="url(#accentGrad)"/>
-  <rect x="96" y="84" width="68" height="11" rx="5.5" fill="#ffffff" opacity="0.45"/>
-  <rect x="88" y="101" width="84" height="50" rx="14" fill="#ffffff" opacity="0.16" stroke="#ffffff" stroke-width="4.5"/>
-  <path d="M120 113L146 126L120 139V113Z" fill="#ffffff"/>
-  <path d="M130 158V179M130 179L118 168M130 179L142 168" stroke="#ffffff" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round"/>
-
-  <!-- Wordmark & Tagline -->
-  <text x="234" y="114" fill="#f8fafc" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="56" font-weight="800" letter-spacing="-1.5">TubeBatch</text>
-  <text x="236" y="152" fill="#cbd5e1" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="21" font-weight="450">Local 1080p YouTube bulk downloader with Web UI, CLI, Proxy &amp; MCP server</text>
-
-  <!-- Feature Pills -->
-  <g font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="14" font-weight="600">
-    <rect x="236" y="176" width="128" height="32" rx="16" fill="#2b171b" stroke="#ef4444" stroke-opacity="0.5"/>
-    <text x="300" y="197" text-anchor="middle" fill="#fca5a5">1080p H.264 MP4</text>
-
-    <rect x="376" y="176" width="136" height="32" rx="16" fill="#1b2232" stroke="#60a5fa" stroke-opacity="0.45"/>
-    <text x="444" y="197" text-anchor="middle" fill="#93c5fd">HTTP / SOCKS5 Proxy</text>
-
-    <rect x="524" y="176" width="134" height="32" rx="16" fill="#132a22" stroke="#34d399" stroke-opacity="0.45"/>
-    <text x="591" y="197" text-anchor="middle" fill="#6ee7b7">FFmpeg Bundled</text>
-
-    <rect x="670" y="176" width="248" height="32" rx="16" fill="#221e33" stroke="#a78bfa" stroke-opacity="0.45"/>
-    <text x="794" y="197" text-anchor="middle" fill="#c4b5fd">Codex · Claude Code · Antigravity</text>
+  <!-- Embed the logo and lettering so the README works as a standalone image. -->
+  <g transform="translate(54 50) scale(2.5)">
+    <g transform="translate(7 4) skewX(-10)">
+      <path fill="url(#red)" d="M4 0H38C60 0 63 21 50 27C66 33 61 56 40 56H12Q8 56 8 52V40.5H15.5a2.5 2.5 0 0 0 0-5H7Q4 35.5 4 32V20.5H15.5a2.5 2.5 0 0 0 0-5H4Q0 15.5 0 12V4Q0 0 4 0Z"/>
+      <path fill="#fff" d="M23 17Q23 13 26.5 15L45 25.5Q49 28 45 30.5L26.5 41Q23 43 23 39Z"/>
+    </g>
   </g>
+  <g transform="translate(242 68) scale(0.78)" fill="#f8fafc">
+    <g fill-rule="evenodd" transform="skewX(-8)">
+      <path transform="translate(0)" d="M0 0H72V21H48V100H24V21H0Z"/>
+      <path transform="translate(69)" d="M0 25H23V68Q23 82 35 82Q48 82 48 66V25H71V100H49V90Q42 102 26 102Q0 102 0 73Z"/>
+      <path transform="translate(149)" d="M0 -2H23V34Q30 23 46 23C89 23 89 102 46 102Q30 102 22 90V100H0ZM22 62.5C22 89 54 89 54 62.5C54 36 22 36 22 62.5Z"/>
+      <path transform="translate(232)" d="M74 69H23C24 86 46 89 52 77H74C70 93 57 102 38 102C15 102 0 86 0 63C0 40 15 23 38 23C62 23 77 41 74 69ZM23 55H52C51 35 25 36 23 55Z"/>
+      <path transform="translate(314)" d="M0 0H44C82 0 85 39 64 48C90 56 85 100 45 100H0ZM24 19V40H40C57 40 57 19 40 19ZM24 58V81H42C61 81 61 58 42 58Z"/>
+      <path transform="translate(400)" d="M0 63C0 39 13 23 32 23Q47 23 55 34V25H77V100H55V90Q47 102 31 102C13 102 0 87 0 63ZM23 62.5C23 89 55 89 55 62.5C55 36 23 36 23 62.5Z"/>
+      <path transform="translate(484)" d="M0 25H11V6H34V25H51V43H34V72Q34 81 43 81H51V100Q11 105 11 76V43H0Z"/>
+      <path transform="translate(539)" d="M74 53H51C48 37 23 38 23 63C23 87 48 88 51 72H74C71 91 57 102 38 102C15 102 0 86 0 63C0 39 15 23 38 23C57 23 71 34 74 53Z"/>
+      <path transform="translate(620)" d="M0 -2H23V34Q30 23 45 23Q71 23 71 52V100H48V57Q48 43 36 43Q23 43 23 59V100H0Z"/>
+    </g>
+  </g>
+  <text x="237" y="192" fill="#cbd5e1" font-family="'Segoe UI', Arial, sans-serif" font-size="28" font-weight="500">Local 1080p YouTube bulk downloader</text>
 </svg>

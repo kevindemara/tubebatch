@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="TubeBatch">
+  <defs>
+    <linearGradient id="red" x1="25%" y1="0%" x2="70%" y2="100%">
+      <stop stop-color="#ff573d"/>
+      <stop offset="0.52" stop-color="#f62435"/>
+      <stop offset="1" stop-color="#ca1033"/>
+    </linearGradient>
+  </defs>
+  <g transform="translate(7 4) skewX(-10)">
+    <path fill="url(#red)" d="M4 0H38C60 0 63 21 50 27C66 33 61 56 40 56H12Q8 56 8 52V40.5H15.5a2.5 2.5 0 0 0 0-5H7Q4 35.5 4 32V20.5H15.5a2.5 2.5 0 0 0 0-5H4Q0 15.5 0 12V4Q0 0 4 0Z"/>
+    <path fill="#fff" d="M23 17Q23 13 26.5 15L45 25.5Q49 28 45 30.5L26.5 41Q23 43 23 39Z"/>
+  </g>
+</svg>

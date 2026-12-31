@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-4 -4 696 108" fill="#12151c" role="img" aria-label="TubeBatch">
+  <style>
+    @media (prefers-color-scheme: dark) {
+      :root { fill: #f2f4f8; }
+    }
+  </style>
+  <g fill-rule="evenodd" transform="skewX(-8)">
+    <path transform="translate(0)" d="M0 0H72V21H48V100H24V21H0Z"/>
+    <path transform="translate(69)" d="M0 25H23V68Q23 82 35 82Q48 82 48 66V25H71V100H49V90Q42 102 26 102Q0 102 0 73Z"/>
+    <path transform="translate(149)" d="M0 -2H23V34Q30 23 46 23C89 23 89 102 46 102Q30 102 22 90V100H0ZM22 62.5C22 89 54 89 54 62.5C54 36 22 36 22 62.5Z"/>
+    <path transform="translate(232)" d="M74 69H23C24 86 46 89 52 77H74C70 93 57 102 38 102C15 102 0 86 0 63C0 40 15 23 38 23C62 23 77 41 74 69ZM23 55H52C51 35 25 36 23 55Z"/>
+    <path transform="translate(314)" d="M0 0H44C82 0 85 39 64 48C90 56 85 100 45 100H0ZM24 19V40H40C57 40 57 19 40 19ZM24 58V81H42C61 81 61 58 42 58Z"/>
+    <path transform="translate(400)" d="M0 63C0 39 13 23 32 23Q47 23 55 34V25H77V100H55V90Q47 102 31 102C13 102 0 87 0 63ZM23 62.5C23 89 55 89 55 62.5C55 36 23 36 23 62.5Z"/>
+    <path transform="translate(484)" d="M0 25H11V6H34V25H51V43H34V72Q34 81 43 81H51V100Q11 105 11 76V43H0Z"/>
+    <path transform="translate(539)" d="M74 53H51C48 37 23 38 23 63C23 87 48 88 51 72H74C71 91 57 102 38 102C15 102 0 86 0 63C0 39 15 23 38 23C57 23 71 34 74 53Z"/>
+    <path transform="translate(620)" d="M0 -2H23V34Q30 23 45 23Q71 23 71 52V100H48V57Q48 43 36 43Q23 43 23 59V100H0Z"/>
+  </g>
+</svg>
