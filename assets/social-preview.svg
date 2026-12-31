@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="1280" height="640" viewBox="0 0 1280 640" role="img" aria-label="TubeBatch — Local bulk downloader for YouTube">
+  <defs>
+    <linearGradient id="red" x1="25%" y1="0%" x2="70%" y2="100%">
+      <stop stop-color="#ff573d"/>
+      <stop offset="0.52" stop-color="#f62435"/>
+      <stop offset="1" stop-color="#ca1033"/>
+    </linearGradient>
+    <radialGradient id="ambient" cx="50%" cy="0%" r="72%" gradientUnits="objectBoundingBox" gradientTransform="translate(0 0) scale(1 1.6)">
+      <stop stop-color="#471423"/>
+      <stop offset=".55" stop-color="#15131c"/>
+      <stop offset="1" stop-color="#101218"/>
+    </radialGradient>
+    <linearGradient id="fade">
+      <stop stop-color="#ff4038" stop-opacity=".34"/>
+      <stop offset=".3" stop-color="#ec2339" stop-opacity="0"/>
+      <stop offset=".7" stop-color="#ec2339" stop-opacity="0"/>
+      <stop offset="1" stop-color="#f3223b" stop-opacity=".34"/>
+    </linearGradient>
+    <path id="play" d="M0 40Q0 0 35 20L416 238Q454 260 416 282L35 500Q0 520 0 480Z" transform="skewX(-10)"/>
+  </defs>
+  <rect width="1280" height="640" fill="url(#ambient)"/>
+  <rect width="1280" height="640" fill="url(#fade)"/>
+  <g fill="url(#red)" opacity="0.85">
+    <use xlink:href="#play" x="-331" y="60" opacity=".15"/>
+    <use xlink:href="#play" x="-266" y="60" opacity=".14"/>
+    <use xlink:href="#play" x="-201" y="60" opacity=".12"/>
+    <use xlink:href="#play" x="1171" y="60" opacity=".12"/>
+    <use xlink:href="#play" x="1236" y="60" opacity=".14"/>
+    <use xlink:href="#play" x="1301" y="60" opacity=".15"/>
+  </g>
+  <g transform="translate(506 66) scale(4)">
+    <g transform="translate(7 4) skewX(-10)">
+      <path fill="url(#red)" d="M4 0H38C60 0 63 21 50 27C66 33 61 56 40 56H12Q8 56 8 52V40.5H15.5a2.5 2.5 0 0 0 0-5H7Q4 35.5 4 32V20.5H15.5a2.5 2.5 0 0 0 0-5H4Q0 15.5 0 12V4Q0 0 4 0Z"/>
+      <path fill="#fff" d="M23 17Q23 13 26.5 15L45 25.5Q49 28 45 30.5L26.5 41Q23 43 23 39Z"/>
+    </g>
+  </g>
+  <g fill="#f8fafc" transform="translate(265 348) scale(1.1)">
+    <g fill-rule="evenodd" transform="skewX(-8)">
+      <path transform="translate(0)" d="M0 0H72V21H48V100H24V21H0Z"/>
+      <path transform="translate(69)" d="M0 25H23V68Q23 82 35 82Q48 82 48 66V25H71V100H49V90Q42 102 26 102Q0 102 0 73Z"/>
+      <path transform="translate(149)" d="M0 -2H23V34Q30 23 46 23C89 23 89 102 46 102Q30 102 22 90V100H0ZM22 62.5C22 89 54 89 54 62.5C54 36 22 36 22 62.5Z"/>
+      <path transform="translate(232)" d="M74 69H23C24 86 46 89 52 77H74C70 93 57 102 38 102C15 102 0 86 0 63C0 40 15 23 38 23C62 23 77 41 74 69ZM23 55H52C51 35 25 36 23 55Z"/>
+      <path transform="translate(314)" d="M0 0H44C82 0 85 39 64 48C90 56 85 100 45 100H0ZM24 19V40H40C57 40 57 19 40 19ZM24 58V81H42C61 81 61 58 42 58Z"/>
+      <path transform="translate(400)" d="M0 63C0 39 13 23 32 23Q47 23 55 34V25H77V100H55V90Q47 102 31 102C13 102 0 87 0 63ZM23 62.5C23 89 55 89 55 62.5C55 36 23 36 23 62.5Z"/>
+      <path transform="translate(484)" d="M0 25H11V6H34V25H51V43H34V72Q34 81 43 81H51V100Q11 105 11 76V43H0Z"/>
+      <path transform="translate(539)" d="M74 53H51C48 37 23 38 23 63C23 87 48 88 51 72H74C71 91 57 102 38 102C15 102 0 86 0 63C0 39 15 23 38 23C57 23 71 34 74 53Z"/>
+      <path transform="translate(620)" d="M0 -2H23V34Q30 23 45 23Q71 23 71 52V100H48V57Q48 43 36 43Q23 43 23 59V100H0Z"/>
+    </g>
+  </g>
+  <text x="640" y="542" text-anchor="middle" fill="#e1dfe6" font-family="'Segoe UI', Arial, sans-serif" font-size="42" font-weight="500">Local bulk downloader for YouTube</text>
+</svg>

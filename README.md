@@ -1,17 +1,17 @@
 <p align="center">
-  <img src="assets/banner.svg" alt="TubeBatch — Local 1080p YouTube Bulk Downloader" width="100%">
+  <img src="assets/banner.svg" alt="TubeBatch — Local bulk downloader for YouTube" width="100%">
 </p>
 
 <p align="center">
   <img src="https://img.shields.io/badge/Python-3.10%2B-3776AB?logo=python&logoColor=white" alt="Python 3.10+">
-  <img src="https://img.shields.io/badge/Default_Quality-1080p_H.264_MP4-dc2626" alt="1080p H.264 MP4">
+  <img src="https://img.shields.io/badge/Default_Quality-1080p_H.264_MP4-dc2626" alt="Default quality is 1080p H.264 MP4">
   <img src="https://img.shields.io/badge/FFmpeg-Bundled-007808" alt="FFmpeg Bundled">
   <img src="https://img.shields.io/badge/MCP-Ready-6d28d9" alt="MCP Ready">
   <img src="https://img.shields.io/badge/Platform-Windows%20%7C%20macOS%20%7C%20Linux-475569" alt="Windows | macOS | Linux">
   <img src="https://img.shields.io/badge/License-MIT-16a34a" alt="MIT License">
 </p>
 
-**TubeBatch** is a local, self-hosted bulk YouTube downloader built for creators and local automations. Paste a list of YouTube video links, YouTube Studio links, playlists, or an entire channel `/videos` page—TubeBatch downloads and merges them into crisp **1080p Full HD MP4 (H.264 + AAC)** files with zero external `ffmpeg` setup.
+**TubeBatch** is a local bulk downloader for YouTube. Paste video links, YouTube Studio links, playlists, or a channel’s `/videos` page. Choose a quality preset for the batch, from 720p to the highest available resolution, or save audio only. TubeBatch bundles `ffmpeg` so you can start without installing it separately.
 
 Use it through the **local browser UI**, run it **on demand from the CLI** (zero background resource usage), route traffic through **HTTP/HTTPS/SOCKS5 proxies**, or connect it natively to **Codex**, **Claude Code**, and **Antigravity** via CLI or its built-in **MCP server**.
 
@@ -71,7 +71,7 @@ python -m venv .venv
 1. Start TubeBatch (`Launch TubeBatch.bat` or `./launch.sh`).
 2. Paste one or many YouTube links into the text box (or click **Paste Clipboard**).
 3. Click **Change…** to pick your output folder with the built-in folder picker (or keep `./downloads`).
-4. Click **Download in 1080p** and monitor live per-video progress, speed, ETA, and resolution badges.
+4. Choose a **Quality** preset (1080p by default), start the download, and monitor live per-video progress, speed, ETA, and resolution badges.
 5. Click **Show File** on any completed video to reveal it in Explorer / Finder, or click **Quit** in the top-right bar to stop the local server cleanly.
 
 All UI settings persist locally to `settings.json` (git-ignored).

@@ -228,32 +228,12 @@ kbd {
   flex-shrink: 0;
 }
 
-.brand-heading-row {
-  display: flex;
-  align-items: center;
-  gap: 0.65rem;
-}
-
 .brand-title {
   margin: 0;
 }
 
 .brand-title img {
   display: block;
-}
-
-.brand-pill {
-  display: inline-flex;
-  align-items: center;
-  padding: 0.1rem 0.44rem;
-  border-radius: 6px;
-  background: var(--brand-soft);
-  color: var(--brand);
-  color: light-dark(var(--brand-light), #ff8989);
-  font-size: 0.7rem;
-  font-weight: 750;
-  letter-spacing: 0.02em;
-  text-transform: uppercase;
 }
 
 .brand-subtitle {
@@ -266,7 +246,7 @@ kbd {
   content: "· ";
 }
 
-@media (max-width: 27rem) {
+@media (max-width: 29rem) {
   .brand-subtitle span {
     display: block;
   }
